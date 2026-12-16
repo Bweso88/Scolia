@@ -33,6 +33,13 @@ class AppHeader extends StatelessWidget {
     return mots.take(2).map((m) => m[0].toUpperCase()).join();
   }
 
+  /// Même teinte, plus sombre — pour composer un dégradé à partir d'une
+  /// seule couleur de marque (celle de l'école), quelle qu'elle soit.
+  static Color _assombrir(Color couleur, [double facteur = 0.22]) {
+    final hsl = HSLColor.fromColor(couleur);
+    return hsl.withLightness((hsl.lightness * (1 - facteur)).clamp(0.0, 1.0)).toColor();
+  }
+
   void _choisirEnfant(BuildContext context) {
     final prov = context.read<ChildProvider>();
     if (prov.enfants.length <= 1) return;
@@ -72,6 +79,9 @@ class AppHeader extends StatelessWidget {
     final enfants = context.watch<ChildProvider>();
     final enfantActif = user?.estParent == true ? enfants.selectionne : null;
     final nonLues = context.watch<NotificationsProvider>().nonLues;
+    // Couleur de l'école connectée (marque blanche) — à défaut, le bleu
+    // Scolia par défaut (docs/PRODUCT_ARCHITECTURE.md §16).
+    final couleurEcole = user?.tenant?.primaryColor ?? AppColors.blue;
 
     return ClipRect(
       child: BackdropFilter(
@@ -89,7 +99,7 @@ class AppHeader extends StatelessWidget {
                 width: 40, height: 40,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
-                  gradient: const LinearGradient(colors: [AppColors.blue, Color(0xFF4F46E5)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                  gradient: LinearGradient(colors: [couleurEcole, _assombrir(couleurEcole)], begin: Alignment.topLeft, end: Alignment.bottomRight),
                 ),
                 child: const Icon(Icons.auto_stories_rounded, color: AppColors.white, size: 20),
               ),
@@ -105,9 +115,9 @@ class AppHeader extends StatelessWidget {
                         const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                          decoration: BoxDecoration(color: AppColors.blue.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+                          decoration: BoxDecoration(color: couleurEcole.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
                           child: Text(_libelleRole(user),
-                              style: GoogleFonts.plusJakartaSans(fontSize: 9, fontWeight: FontWeight.w800, color: AppColors.blue, letterSpacing: 0.4)),
+                              style: GoogleFonts.plusJakartaSans(fontSize: 9, fontWeight: FontWeight.w800, color: couleurEcole, letterSpacing: 0.4)),
                         ),
                       ],
                     ),
@@ -152,7 +162,7 @@ class AppHeader extends StatelessWidget {
                   padding: const EdgeInsets.all(1.5),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    gradient: const LinearGradient(colors: [AppColors.blue, Color(0xFF6366F1), Color(0xFFEC4899)]),
+                    gradient: LinearGradient(colors: [couleurEcole, _assombrir(couleurEcole)]),
                   ),
                   child: Container(
                     decoration: BoxDecoration(color: AppColors.light, borderRadius: BorderRadius.circular(12.5)),

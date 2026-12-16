@@ -2,7 +2,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import '../config/theme.dart';
+import '../providers/auth_provider.dart';
 
 /// Les mêmes 5 onglets pour tout le monde, parent comme personnel —
 /// repris du design fourni par l'utilisateur. "Ma classe" (personnel) et
@@ -27,6 +29,8 @@ class BottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final couleurEcole = context.watch<AuthProvider>().user?.tenant?.primaryColor ?? AppColors.blue;
+
     return SafeArea(
       minimum: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: ClipRRect(
@@ -52,6 +56,7 @@ class BottomNav extends StatelessWidget {
                   icone: actif ? item.iconeActif : item.icone,
                   label: item.label,
                   actif: actif,
+                  couleur: couleurEcole,
                   onTap: () {
                     if (!actif) context.go(item.route);
                   },
@@ -69,9 +74,10 @@ class _Onglet extends StatelessWidget {
   final IconData icone;
   final String label;
   final bool actif;
+  final Color couleur;
   final VoidCallback onTap;
 
-  const _Onglet({required this.icone, required this.label, required this.actif, required this.onTap});
+  const _Onglet({required this.icone, required this.label, required this.actif, required this.couleur, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +92,7 @@ class _Onglet extends StatelessWidget {
             if (actif)
               Positioned(
                 top: 2,
-                child: Container(width: 22, height: 3, decoration: BoxDecoration(color: AppColors.blue, borderRadius: BorderRadius.circular(2))),
+                child: Container(width: 22, height: 3, decoration: BoxDecoration(color: couleur, borderRadius: BorderRadius.circular(2))),
               ),
             AnimatedContainer(
               duration: const Duration(milliseconds: 220),
@@ -94,20 +100,20 @@ class _Onglet extends StatelessWidget {
               margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
               padding: const EdgeInsets.symmetric(vertical: 5),
               decoration: BoxDecoration(
-                color: actif ? AppColors.blue.withOpacity(0.1) : Colors.transparent,
+                color: actif ? couleur.withOpacity(0.1) : Colors.transparent,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icone, color: actif ? AppColors.blue : AppColors.muted, size: 22),
+                  Icon(icone, color: actif ? couleur : AppColors.muted, size: 22),
                   const SizedBox(height: 3),
                   AnimatedDefaultTextStyle(
                     duration: const Duration(milliseconds: 220),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10,
                       fontWeight: actif ? FontWeight.w700 : FontWeight.w500,
-                      color: actif ? AppColors.blue : AppColors.muted,
+                      color: actif ? couleur : AppColors.muted,
                     ),
                     child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),

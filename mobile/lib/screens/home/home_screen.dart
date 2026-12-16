@@ -186,7 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
         index: 0,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: _carteHero(tenant?.displayName, user?.name, sousTitre, climat, presence),
+          child: _carteHero(tenant?.displayName, tenant?.primaryColor, user?.name, sousTitre, climat, presence),
         ),
       ),
       const SizedBox(height: 24),
@@ -320,14 +320,20 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _carteHero(String? ecole, String? nom, String sousTitre, ({IconData icone, String libelle}) climat, ({String libelle, Color couleur, IconData icone}) presence) {
+  static Color _assombrir(Color couleur, [double facteur = 0.25]) {
+    final hsl = HSLColor.fromColor(couleur);
+    return hsl.withLightness((hsl.lightness * (1 - facteur)).clamp(0.0, 1.0)).toColor();
+  }
+
+  Widget _carteHero(String? ecole, Color? couleurEcole, String? nom, String sousTitre, ({IconData icone, String libelle}) climat, ({String libelle, Color couleur, IconData icone}) presence) {
     final prenom = (nom ?? '').split(' ').first;
+    final couleur = couleurEcole ?? AppColors.blue;
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(colors: [AppColors.blue, Color(0xFF4338CA)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-        boxShadow: [BoxShadow(color: AppColors.blue.withOpacity(0.3), blurRadius: 24, offset: const Offset(0, 12))],
+        gradient: LinearGradient(colors: [couleur, _assombrir(couleur)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        boxShadow: [BoxShadow(color: couleur.withOpacity(0.3), blurRadius: 24, offset: const Offset(0, 12))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
